@@ -1,0 +1,17 @@
+---
+layout: default
+title: work
+---
+<section class="wrap section page-top" aria-labelledby="work-title" data-work="all">
+  <div class="section-head">
+    <h1 id="work-title" class="h2">work/<span class="path" data-path></span></h1>
+    <p class="meta" data-count aria-live="polite">{{ site.projects | size }} projects</p>
+  </div>
+  {% include filters.html %}
+  <div class="grid">
+    {%- assign projects = site.projects | sort: "date" | reverse %}
+    {%- for p in projects %}
+    {% include card.html project=p %}
+    {%- endfor %}
+  </div>
+</section>

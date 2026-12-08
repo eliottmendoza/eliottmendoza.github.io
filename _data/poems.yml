@@ -1,0 +1,88 @@
+# Titles and dates for the about/ poems gallery.
+# The name before the colon is the poem's filename in images/poems/, without the extension.
+#
+#   title: shown exactly as written, in quotes (any capitals, punctuation, emoji).
+#   date:  optional. 2023-05-14, 2023-05, or just 2023. Shown as the film-camera stamp.
+#          Leave it out and the poem gets no stamp.
+#
+# A poem not listed here uses its filename as the title.
+
+untitled-world:
+  title: "untitled (world)"
+  date: 2026
+
+untitled-change:
+  title: "untitled (change)"
+  date: 2026
+
+now-im-a-poet:
+  title: "now i'm a poet."
+  date: 2025
+
+the-difference-within-you-from-within-me:
+  title: "the difference within you from within me"
+  date: 2025
+
+feel-free:
+  title: "feel free"
+  date: 2024
+
+untitled-spring:
+  title: "untitled (spring)"
+  date: 2024
+
+untitled-appreciation:
+  title: "untitled (appreciation)"
+  date: 2024
+
+boom:
+  title: "BOOM"
+  date: 2024
+
+unlearned:
+  title: "unlearned"
+  date: 2024
+
+untitled-warmth:
+  title: "untitled (warmth)"
+  date: 2024
+
+kid-again:
+  title: "kid Again?"
+  date: 2024
+
+ksshh:
+  title: "KSSHH!!"
+  date: 2023
+
+colors-touch:
+  title: "color's touch"
+  date: 2023
+
+hall-o-mirrors:
+  title: "hall o' mirrors"
+  date: 2023
+
+frog:
+  title: "frog"
+  date: 2023
+
+m-eyes:
+  title: "m'eyes"
+  date: 2023
+
+jester-hahahah:
+  title: "jESTER?! HAHAHAH!"
+  date: 2023
+
+they-dont-own-us:
+  title: "they don't own us"
+  date: 2023
+
+whoa:
+  title: "whoa!"
+  date: 2023
+
+7-o-clock:
+  title: "7 o'clock"
+  date: 2022

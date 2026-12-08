@@ -1,0 +1,20 @@
+# The homepage hero and about/ card. Keep text in "quotes".
+
+# The line above your name, in order.
+roles: ["audio engineer", "producer", "DSP"]
+
+# The short paragraph under your name: tagline first, then the intro.
+tagline: "Turning noise into something."
+intro: "I make records, build instruments, and study how sound behaves as data: acoustics and signal processing at Tufts."
+
+# The lines in the about/ card: label on the left, value on the right.
+# Use `value` for one item, or `values` for a [list].
+lines:
+  - label: "study"
+    value: "M.S. Data Science @ Tufts"
+  - label: "work"
+    value: "Lab Operations Consulting @ Berklee"
+  - label: "focus"
+    values: ["acoustics", "DSP", "production"]
+
+blurb: "Who I am beyond the work: the story, the faces, the poems."
