@@ -1,0 +1,11 @@
+# The filter buttons, in this order. Each project lists one or more of these names.
+# Cards show all of a project's categories; when filtering, the matching one stays bright.
+- name: engineering   # recording, mixing and mastering
+  color: "#D63636"
+- name: sound design  # sound for picture: film, games, ads, animation
+  color: "#266DE7"
+- name: tools         # things I build: code, DSP, instruments, hardware
+  color: "#EBA92E"
+- name: art           # my own music, performances, installations, audiovisual
+  color: "#459D3A"
+

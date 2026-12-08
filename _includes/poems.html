@@ -1,0 +1,74 @@
+{%- comment -%}
+Gallery of poems in images/poems/, newest first (by date from _data/poems.yml or the filename; undated last, in filename order). Images (.jpg .jpeg .png .webp) and PDFs.
+A PDF's card shows its first page. An image with the same name as a PDF is used as that PDF's cover instead.
+Exact titles live in _data/poems.yml.
+{%- endcomment -%}
+{%- assign files = site.static_files | where_exp: "f", "f.path contains '/images/poems/'" | sort: "path" -%}
+{%- assign pdfs = files | where: "extname", ".pdf" | map: "basename" -%}
+{%- assign acc = "" -%}
+  {%- for f in files %}
+  {%- assign ext = f.extname | downcase %}
+  {%- assign is_pdf = false %}{% if ext == ".pdf" %}{% assign is_pdf = true %}{% endif %}
+  {%- unless is_pdf or ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}{% continue %}{% endunless %}
+  {%- if is_pdf == false and pdfs contains f.basename %}{% continue %}{% endif %}
+  {%- assign cover = "" %}
+  {%- if is_pdf %}
+    {%- for c in files %}{% assign cext = c.extname | downcase %}{% if c.basename == f.basename and cext != ".pdf" and cext != ".txt" %}{% assign cover = c.path %}{% endif %}{% endfor %}
+  {%- else %}{% assign cover = f.path %}{% endif %}
+  {%- comment -%} Filename: an optional leading date (a 4-digit year, then optional 1-2 digit month and day), then the title. {%- endcomment -%}
+  {%- assign parts = f.basename | split: "-" %}
+  {%- assign title = "" %}{% assign date = "" %}{% assign in_date = true %}
+  {%- for part in parts %}
+    {%- assign n = part | plus: 0 %}{% assign nondigits = part | remove: "0" | remove: "1" | remove: "2" | remove: "3" | remove: "4" | remove: "5" | remove: "6" | remove: "7" | remove: "8" | remove: "9" %}
+    {%- assign ok = false %}
+    {%- if in_date and nondigits == "" %}
+      {%- if forloop.index == 1 and part.size == 4 and n >= 1900 %}{% assign ok = true %}
+      {%- elsif forloop.index > 1 and forloop.index <= 3 and part.size <= 2 and n >= 1 and n <= 31 %}{% assign ok = true %}{% endif %}
+    {%- endif %}
+    {%- if ok %}{% assign date = date | append: part | append: "-" %}
+    {%- else %}{% assign in_date = false %}{% assign title = title | append: part | append: " " %}{% endif %}
+  {%- endfor %}
+  {%- assign title = title | strip %}
+  {%- comment -%} _data/poems.yml overrides: either `name: "title"` or `name: {title: "...", date: 2023-05-14}`. {%- endcomment -%}
+  {%- assign entry = site.data.poems[f.basename] %}
+  {%- if entry %}
+    {%- assign kind = entry | jsonify | slice: 0 %}
+    {%- if kind == "{" %}
+      {%- if entry.title %}{% assign title = entry.title %}{% endif %}
+      {%- if entry.date %}{% assign date = entry.date | append: "" %}{% endif %}
+    {%- else %}{% assign title = entry %}{% endif %}
+  {%- endif %}
+  {%- comment -%} Sort key: yyyymmdd (missing parts = 0, undated = 00000000), then filename order as tie-break. {%- endcomment -%}
+  {%- assign dp = date | split: "-" %}
+  {%- assign y = dp[0] | default: "0" | prepend: "0000" | slice: -4, 4 %}
+  {%- assign m = dp[1] | default: "0" | prepend: "00" | slice: -2, 2 %}
+  {%- assign d = dp[2] | default: "0" | prepend: "00" | slice: -2, 2 %}
+  {%- assign tie = 10000 | minus: forloop.index | prepend: "0000" | slice: -4, 4 %}
+  {%- capture card %}
+  <button type="button" class="card poem"{% if cover != "" %} data-src="{{ cover | relative_url }}"{% endif %}{% if is_pdf %} data-pdf="{{ f.path | relative_url }}"{% endif %} data-title="{{ title | escape }}" data-date="{{ date }}">
+    <span class="card-img poem-img">
+      {%- if cover != "" %}<img src="{{ cover | relative_url }}" alt="" loading="lazy">
+      {%- else %}<canvas data-pdf-thumb="{{ f.path | relative_url }}"></canvas>{% endif -%}
+      <span class="reel-year poem-stamp" aria-hidden="true"></span>
+    </span>
+    <span class="card-head"><span class="card-title">{{ title | escape }}</span></span>
+  </button>
+  {%- endcapture %}
+  {%- assign acc = acc | append: y | append: m | append: d | append: tie | append: "␟" | append: card | append: "␞" %}
+  {%- endfor %}
+{%- assign items = acc | split: "␞" | sort | reverse %}
+<div class="grid poems" data-poems>
+  {%- for item in items %}{% assign bits = item | split: "␟" %}{{ bits[1] }}{% endfor %}
+</div>
+<dialog class="poem-view" data-poem-view aria-labelledby="poem-view-title" data-pdfjs="{{ '/assets/vendor/pdfjs/' | relative_url }}">
+  <div class="poem-view-bar">
+    <h3 id="poem-view-title" data-pv-title></h3>
+    <button type="button" class="poem-close" data-pv-close aria-label="close">×</button>
+  </div>
+  <img data-pv-img alt="">
+  <div class="poem-pages" data-pv-pages hidden></div>
+  <div class="poem-nav">
+    <button type="button" data-pv-prev aria-label="previous poem">←</button>
+    <button type="button" data-pv-next aria-label="next poem">→</button>
+  </div>
+</dialog>

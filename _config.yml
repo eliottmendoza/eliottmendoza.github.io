@@ -1,0 +1,18 @@
+title: eliott.studio
+description: Eliott Mendoza is a producer and audio engineer studying acoustics and signal processing through data science at Tufts.
+url: https://eliott.studio
+markdown: kramdown
+
+collections:
+  projects:
+    output: true
+    permalink: /work/:name/
+
+defaults:
+  - scope:
+      path: ""
+      type: projects
+    values:
+      layout: project
+
+exclude: [README.md, Gemfile, Gemfile.lock, vendor, .jekyll-cache]

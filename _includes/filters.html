@@ -1,0 +1,6 @@
+<div class="filters" role="group" aria-label="Filter work by category" data-filters>
+  <button type="button" aria-pressed="true" data-cat="all"><span class="dot" aria-hidden="true"></span>all</button>
+  {%- for c in site.data.categories %}
+  <button type="button" aria-pressed="false" data-cat="{{ c.name }}" data-color="{{ c.color }}"><span class="dot" aria-hidden="true" style="--c:{{ c.color }}"></span>{{ c.name }}</button>
+  {%- endfor %}
+</div>

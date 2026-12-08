@@ -1,0 +1,31 @@
+# The services/ list, in this order.
+# Tip: keep text in "quotes" so characters like : don't break the file.
+# category: one of the names in categories.yml (engineering, sound design, tools, art); it sets the dot color.
+- title: recording
+  body: "bands, vocals and instruments, in the studio or on location."
+  tools: "SM7dB, SM58, Volt476, field recorder, patience, etc."
+  category: engineering
+- title: mixing & mastering
+  body: "getting a song to sound finished and translate everywhere."
+  tools: "Pro Tools, good speakers, good plug-ins, good ears"
+  category: engineering
+- title: live sound
+  body: "mixing bands and sets live, from soundcheck to the last song."
+  tools: "Qu-5, monitors, mics, setup time, acoustics knowledge"
+  category: engineering
+- title: sound design
+  body: "sound for film and games, and scene re-designs."
+  tools: "Ableton, Pro Tools, Foley, field recording, synthesis, sampling"
+  category: sound design
+- title: programming & DSP
+  body: "plug-ins, generative instruments and analysis tools."
+  tools: "Python, Csound, Max/MSP, JUCE, DSP libraries, emphasis on UI, etc."
+  category: tools
+- title: studio tech
+  body: "setting up, troubleshooting & repairing studios."
+  tools: "multimeter, soldering iron, schematics, vigilance"
+  category: tools
+- title: art
+  body: "collaborations & commissions: music, installations, audiovisual work."
+  tools: "Ableton, Max/MSP, TouchDesigner, DaVinci Resolve, creativity & consciousness"
+  category: art

@@ -1,0 +1,15 @@
+{%- comment -%} Slideshow of every photo/video in images/about/, in filename order. {%- endcomment -%}
+{%- assign media = site.static_files | where_exp: "f", "f.path contains '/images/about/'" | sort: "path" -%}
+<section class="reel" aria-roledescription="carousel" aria-label="photos and videos of me" data-reel>
+  <div class="reel-stage" data-reel-stage>
+    {%- for f in media %}
+    {%- assign ext = f.extname | downcase %}
+    {%- if ext == ".mp4" or ext == ".webm" or ext == ".mov" %}
+    <video class="reel-slide{% if forloop.first %} is-on{% endif %}" src="{{ f.path | relative_url }}" muted loop playsinline preload="metadata" aria-label="video of Eliott"></video>
+    {%- elsif ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" or ext == ".gif" %}
+    <img class="reel-slide{% if forloop.first %} is-on{% endif %}" src="{{ f.path | relative_url }}" alt="photo of Eliott" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+    {%- endif %}
+    {%- endfor %}
+    <span class="reel-year" data-reel-year aria-hidden="true"></span>
+  </div>
+</section>

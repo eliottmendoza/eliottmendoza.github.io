@@ -1,76 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eliott Mendoza · producer, audio engineer, DSP</title>
-  <meta name="description" content="Eliott Mendoza is a producer and audio engineer studying acoustics and signal processing through data science at Tufts.">
-  <meta property="og:title" content="Eliott Mendoza · eliott.studio">
-  <meta property="og:description" content="Producer, audio engineer, DSP. Recording, mixing, sound design and audio programming.">
-  <meta property="og:image" content="https://eliott.studio/images/home/me.jpg">
-  <meta name="theme-color" content="#121417">
-  <link rel="icon" href="https://cdn-icons-png.flaticon.com/128/109/109190.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/home.css">
-</head>
-<body>
-  <a class="skip" href="#main">skip to content</a>
-
-  <header class="site-header">
-    <div class="wrap bar">
-      <a class="logo" href="./">eliott<span class="accent">.</span>studio</a>
-      <nav aria-label="Main" class="nav">
-        <a href="#about">about/</a>
-        <a href="#work">work/</a>
-        <a href="#services">services/</a>
-        <a class="nav-cta" href="#contact">contact</a>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
+---
+layout: default
+---
     <section class="wrap hero" id="top">
       <div class="hero-text">
-        <p class="eyebrow">producer · audio engineer · DSP</p>
+        <p class="eyebrow">{{ site.data.about.roles | join: " • " }}</p>
         <h1>Eliott Mendoza</h1>
         <svg class="stroke" aria-hidden="true" width="380" height="22" viewBox="0 0 380 22"><path d="M4 14 C 60 4, 120 20, 180 10 S 300 6, 376 14"/></svg>
-        <p class="lede">I hear in color. I make records, build instruments, and study how sound behaves as data: acoustics and signal processing at Tufts.</p>
+        <p class="lede">{{ site.data.about.tagline }} {{ site.data.about.intro }}</p>
         <div class="actions">
           <a class="btn btn-light" href="#work">open work/</a>
-          <a class="btn btn-ghost" href="#about">about/</a>
+          <a class="btn btn-ghost" href="{{ '/about/' | relative_url }}">about/</a>
         </div>
       </div>
       <div class="hero-photo">
-        <img src="images/home/me.jpg" alt="Eliott Mendoza" width="340" height="420">
+        <img src="{{ '/images/me.jpg' | relative_url }}" alt="Eliott Mendoza" width="340" height="420">
         <!-- Handwriting slot: replace with <img class="scan" src="images/hand/hello.png" alt="hello"> once scanned -->
       </div>
     </section>
 
+    {%- assign about = site.data.about %}
     <section class="wrap section" id="about" aria-labelledby="about-title">
-      <a class="readme" href="#about">
+      <a class="readme" href="{{ '/about/' | relative_url }}">
         <div class="readme-tab" id="about-title">about/</div>
         <div class="readme-body">
           <dl class="kv">
-            <div><dt>now</dt><dd>"M.S. Data Science @ Tufts"</dd></div>
-            <div><dt>work</dt><dd>"Lab Ops Consultant @ Berklee"</dd></div>
-            <div><dt>focus</dt><dd>[<span class="c-coral">"acoustics"</span>, <span class="c-coral">"DSP"</span>, <span class="c-coral">"production"</span>]</dd></div>
-            <div><dt>vibe</dt><dd><span class="c-violet">wabi_sabi</span> + <span class="c-violet">synesthesia</span></dd></div>
+            {%- for l in about.lines %}
+            <div><dt>{{ l.label }}</dt><dd>{% if l.values %}[{% for f in l.values %}<span class="c-coral">"{{ f }}"</span>{% unless forloop.last %}, {% endunless %}{% endfor %}]{% else %}"{{ l.value }}"{% endif %}</dd></div>
+            {%- endfor %}
           </dl>
-          <p>The longer read: how I got here, poems and stray thoughts, and my intro video. Everything else branches from here. <span class="more">read more →</span></p>
+          <p>{{ about.blurb }} <span class="more">read more →</span></p>
         </div>
       </a>
     </section>
 
-    <section class="wrap section" id="work" aria-labelledby="work-title">
+    <section class="wrap section" id="work" aria-labelledby="work-title" data-work="home">
       <div class="section-head">
-        <h2 id="work-title">work/<span class="path" id="work-path"></span></h2>
-        <p class="meta" id="work-count" aria-live="polite">recent picks · 30+ in the archive</p>
+        <h2 id="work-title">work/<span class="path" data-path></span></h2>
+        <p class="meta" data-count aria-live="polite">recent picks · {{ site.projects | size }} in the archive</p>
       </div>
-      <div class="filters" role="group" aria-label="Filter work by category" id="filters"></div>
-      <div class="grid" id="work-grid"></div>
-      <noscript><p><a href="portfolio/">see all work/ →</a></p></noscript>
+      {% include filters.html %}
+      <div class="grid">
+        {%- assign projects = site.projects | sort: "date" | reverse %}
+        {%- for p in projects %}
+        {% include card.html project=p %}
+        {%- endfor %}
+        <a class="more-tile" href="{{ '/work/' | relative_url }}" data-more>
+          <strong data-more-label>see all work/ →</strong>
+          <span data-more-sub>{{ site.projects | size }} projects, filterable</span>
+        </a>
+      </div>
     </section>
 
     <section class="wrap section" id="services" aria-labelledby="services-title">
@@ -79,35 +57,10 @@
         <p class="meta-wide">for artists, studios and teams. not listed? ask anyway.</p>
       </div>
       <ul class="services">
-        <li><h3><span class="dot" style="--c:var(--amber)"></span>recording</h3><p>bands, vocals and instruments, in the studio or on location.</p><p class="tools">with: [your DAW, interfaces, mics]</p></li>
-        <li><h3><span class="dot" style="--c:var(--amber)"></span>mixing and mastering</h3><p>getting a song to sound finished and translate everywhere.</p><p class="tools">with: [your plug-ins, monitoring]</p></li>
-        <li><h3><span class="dot" style="--c:var(--pink)"></span>sound design</h3><p>sound for film and games, and re-designs of existing scenes.</p><p class="tools">with: [your tools]</p></li>
-        <li><h3><span class="dot" style="--c:var(--teal)"></span>audio programming and DSP</h3><p>plug-ins, generative instruments and analysis tools.</p><p class="tools">with: Csound, [languages, libraries]</p></li>
-        <li><h3><span class="dot" style="--c:var(--violet)"></span>studio tech and live AV</h3><p>setting up studios, and audio-reactive visuals for live sets.</p><p class="tools">with: [systems you run, AV setup]</p></li>
+        {%- for s in site.data.services %}
+        {%- assign c = site.data.categories | where: "name", s.category | first %}
+        <li><h3><span class="dot" style="--c:{{ c.color }}"></span>{{ s.title }}</h3><p>{{ s.body }}</p><p class="tools">with: {{ s.tools }}</p></li>
+        {%- endfor %}
       </ul>
       <a class="btn btn-ghost" href="#contact">ask about a project →</a>
     </section>
-  </main>
-
-  <footer class="site-footer" id="contact">
-    <div class="wrap footer-inner">
-      <div>
-        <p class="eyebrow">contact</p>
-        <h2>Have a project?<br><span class="accent">Let's talk.</span></h2>
-        <a class="btn btn-amber" href="mailto:el@eliott.studio">el@eliott.studio</a>
-        <!-- Handwriting slot: signature scan goes here -->
-      </div>
-      <nav aria-label="Social" class="social">
-        <a href="https://www.instagram.com/mr.maguuuuuuuu" target="_blank" rel="noopener">instagram ↗</a>
-        <a href="https://www.youtube.com/@eliott.studio" target="_blank" rel="noopener">youtube ↗</a>
-        <a href="https://soundcloud.com/mrmaguuuuuuuu" target="_blank" rel="noopener">soundcloud ↗</a>
-        <a href="https://www.linkedin.com/in/eliottmendoza/" target="_blank" rel="noopener">linkedin ↗</a>
-        <a href="https://github.com/eliottmendoza" target="_blank" rel="noopener">github ↗</a>
-      </nav>
-    </div>
-    <p class="fine">© 2026 Eliott Mendoza · built by hand</p>
-  </footer>
-
-  <script src="assets/js/home.js"></script>
-</body>
-</html>

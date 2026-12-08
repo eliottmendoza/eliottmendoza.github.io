@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if page.title %}
+  <title>{{ page.title }} · eliott.studio</title>
+  {%- else %}
+  <title>Eliott Mendoza · producer, audio engineer, DSP</title>
+  {%- endif %}
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <meta property="og:title" content="{{ page.title | default: 'Eliott Mendoza' }} · eliott.studio">
+  <meta property="og:description" content="{{ page.description | default: site.description }}">
+  <meta property="og:image" content="{{ site.url }}{% if page.image and page.image != '' %}/images/work/{{ page.image }}{% else %}/images/me.jpg{% endif %}">
+  <meta name="theme-color" content="#121417">
+  <link rel="icon" href="https://cdn-icons-png.flaticon.com/128/109/109190.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="{{ '/' | relative_url }}">eliott<span class="accent">.</span>studio</a>
+      <nav aria-label="Main" class="nav">
+        <a href="{{ '/about/' | relative_url }}">about/</a>
+        <a href="{{ '/work/' | relative_url }}">work/</a>
+        <a href="{{ '/#services' | relative_url }}">services/</a>
+        <a class="nav-cta" href="#contact">contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+{{ content }}
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-inner">
+      <div>
+        <p class="eyebrow">contact</p>
+        <h2>Have a project?<br><span class="accent">Let's talk.</span></h2>
+        <a class="btn btn-amber" href="mailto:el@eliott.studio">el@eliott.studio</a>
+        <!-- Handwriting slot: signature scan goes here -->
+      </div>
+      <nav aria-label="Social" class="social">
+        {%- for s in site.data.social %}
+        <a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.name }} ↗</a>
+        {%- endfor %}
+      </nav>
+    </div>
+    <p class="fine">© {{ site.time | date: '%Y' }} Eliott Mendoza · built by hand</p>
+  </footer>
+  <script src="{{ '/assets/js/home.js' | relative_url }}"></script>
+</body>
+</html>
