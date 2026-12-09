@@ -1,5 +1,5 @@
 {%- assign p = include.project -%}
-<a class="card" href="{{ p.url | relative_url }}" data-cats="{{ p.categories | join: '|' }}" data-featured="{{ p.featured }}">
+<a class="card" href="{{ p.link | default: p.url | relative_url }}" data-cats="{{ p.categories | join: '|' }}" data-featured="{{ p.featured }}">
   <div class="card-img">
     {%- if p.image != "" %}<img src="{{ '/images/work/' | append: p.image | relative_url }}" alt="" loading="lazy" width="900" height="600">{% endif %}
     <span class="tags">
