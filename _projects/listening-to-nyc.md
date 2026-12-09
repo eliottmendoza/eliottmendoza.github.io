@@ -1,6 +1,6 @@
 ---
 title: "Listening to New York City"
-subtitle: "GIS storymap"
+subtitle: "a GIS storymap"
 date: 2026-12-09
 date_label: "Sep - Dec '26"
 categories: [tools]
