@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening to New York City</title>
+<meta name="description" content="A scrolling GIS storymap with charts and an interactive pan-and-zoom sensor map about urban noise in New York City that compares the sounds heard by SONYC sensors with the types of buildings around them, analyzed in ArcGIS Pro. Readers scroll through the spatial questions, the data, the methods, a series of maps with captions, findings and conclusions. It looks like a city skyline drawn from sound level bars, in black, white and signal red. Also a story map, GIS final project, or noise map report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion-meets-work: a class storymap, confident but exact like a transit authority report
+   IDEA a sound level meter printout of the city: decibel bars standing up as a skyline
+   PICTURE full-width hero skyline of seeded dB bars, sensor dots pulsing on a few rooftops, dB scale at left
+   COLOUR white ground, near-black ink, signal red #e4322b for loud and for what matters, warm grey; night #0f0f10
+   TYPE Archivo wide 800 for display, Archivo for text
+   LAYOUT title across the top, skyline beneath full bleed; sections alternate text beside figure; phone stacks title, skyline, text */
+:root{color-scheme:dark;--bg:#111214;--ink:#efedea;--mute:#a8a49e;--line:#2e2d2b;--soft:#1c1d20;--red:#ff5a4e;--bar:#e9e6e1;--todo:#2b2414;--todoink:#f3cf7a}
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:#111214}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6.4vw,76px)}
+.subq{margin:14px 0 0;font-stretch:112%;font-weight:700;font-size:clamp(22px,3vw,34px);line-height:1.15;letter-spacing:-.01em;color:var(--red);text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,44px);margin-bottom:18px}
+h3{font-size:20px;letter-spacing:-.01em;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:var(--red)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding-bottom:0}
+.byline{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:18px;color:var(--mute);font-size:15px}
+.byline b{color:var(--ink);font-weight:600}
+.lede{font-size:clamp(18px,1.7vw,21px);margin-top:18px;max-width:58ch}
+.hero{position:relative;height:clamp(240px,34vw,420px);border-bottom:6px solid var(--ink)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero text{font:600 13px Archivo,sans-serif;fill:var(--mute)}
+@keyframes ping{0%{r:4;opacity:.9}100%{r:22;opacity:0}}
+.ping{animation:ping 2.4s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.ping{animation:none;opacity:0}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:14px 10px;min-height:44px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible,nav a[aria-current=true]{border-bottom-color:var(--red);outline:none}
+nav a[aria-current=true]{color:var(--red)}
+@media(min-width:900px){
+.shell{display:grid;grid-template-columns:150px minmax(0,1fr)}
+.shell>main,.shell>footer{grid-column:2}
+nav{grid-column:1;grid-row:1/3;position:sticky;top:0;height:100vh;align-self:start;border-bottom:0;border-right:1px solid var(--line)}
+nav .wrap{flex-direction:column;gap:2px;padding:24px 0;overflow:auto;height:100%}
+nav a{padding:8px 12px 8px 16px;min-height:0;border-bottom:0;border-left:3px solid transparent;font-size:13.5px}
+nav a:hover,nav a:focus-visible,nav a[aria-current=true]{border-left-color:var(--red);background:var(--soft)}
+html{scroll-padding-top:16px}
+}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.alt{background:var(--soft)}
+.big{font-stretch:125%;font-weight:800;font-size:clamp(36px,4vw,54px);line-height:1;color:var(--red);letter-spacing:-.03em;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:24px;margin-top:8px}
+.stats div{border-top:3px solid var(--ink);padding-top:10px}
+.stats span{display:block;font-size:15px;color:var(--mute);margin-top:6px}
+.q{list-style:none;padding:0;margin:0;display:grid;gap:0}
+.q li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+.q li:last-child{border-bottom:1px solid var(--line)}
+.q .n{font-stretch:125%;font-weight:800;font-size:34px;line-height:1;color:var(--red)}
+.todo{background:var(--todo);color:var(--todoink);border-radius:4px;padding:2px 6px;font-size:15px;font-weight:600}
+.note{background:var(--todo);color:var(--todoink);padding:12px 14px;border-radius:6px;font-size:15px;margin:0 0 18px;max-width:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chips span{border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:99px;padding:3px 12px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.chips i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{position:relative;padding:0 0 22px 56px;border-left:3px solid var(--ink);margin-left:16px}
+.steps li:last-child{border-left-color:transparent}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-18px;top:-4px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;display:grid;place-items:center;font-size:16px}
+.steps b{display:block;font-size:18px}
+.steps .tool{color:var(--mute);font-size:15px}
+.map{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);padding-block:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.map:first-of-type{border-top:0}
+.frame{position:relative;background:var(--soft);border:1px solid var(--line);aspect-ratio:auto;min-height:200px;display:grid;place-items:center;overflow:hidden}
+.frame img{width:100%;height:auto;display:block}
+.frame:not(.empty){border:0;background:none;min-height:0;display:block}
+.frame .ph{display:none;text-align:center;padding:24px;color:var(--mute);font-size:15px}
+.frame.empty img{display:none}.frame.empty .ph{display:block}
+.ph svg{width:72px;height:72px;margin-bottom:8px}
+.mt{font-size:clamp(22px,2.4vw,30px);margin-bottom:8px}
+.mq{font-size:19px;font-style:italic;color:var(--mute)}
+.cred{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin:16px 0 0}
+.cred dt{font-weight:600;color:var(--ink)}.cred dd{margin:0}
+.explore{margin-top:clamp(28px,4vw,48px);border-top:6px solid var(--ink);padding-top:28px}
+#lmap{height:clamp(420px,70vh,620px);background:#16181b;border:1px solid var(--line)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.ctl button{font:600 15px Archivo,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ctl button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctl button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+.seg{display:inline-flex;margin:16px 0 0;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:700 15px Archivo,sans-serif;min-height:44px;padding:0 22px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.ctl2{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:15px;margin-bottom:12px}
+.ctl2 label{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.ctl2 input{width:18px;height:18px;accent-color:var(--red)}
+.xgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:start}
+.side{font-size:14px}
+.side .big2{font-stretch:125%;font-weight:800;font-size:38px;line-height:1;letter-spacing:-.02em}
+.side h4{margin:16px 0 6px;font-size:15px}
+.side ol{list-style:none;padding:0;margin:0}
+.side li button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;padding:6px 4px;cursor:pointer;border-bottom:1px solid var(--line);min-height:36px}
+.side li button:hover,.side li button:focus-visible{background:var(--soft)}
+.side ol.wide li button{grid-template-columns:11em minmax(0,1fr) 3em}
+.side ol.snd li button{grid-template-columns:9em minmax(0,1fr) 3.4em}
+.side li i s{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff}
+.side .tk{display:inline-block;width:2px;height:14px;background:#fff;flex:none}
+.ctl button i.sq{border-radius:2px}
+.side li i{display:block;height:10px;background:var(--soft)}.side li b{display:block;height:100%}
+.side li em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.side .kd{display:flex;align-items:center;gap:10px;margin-top:10px;color:var(--mute)}
+@media(max-width:820px){.xgrid{grid-template-columns:minmax(0,1fr)}}
+.leaflet-container{font:14px Archivo,sans-serif}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 4px;font-size:14px}
+.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.lg.lu i{border-radius:2px}
+.leaflet-bar a.rv{width:auto!important;padding:0 10px;color:#141414;font:700 13px Archivo,sans-serif;white-space:nowrap}
+.pop{min-width:220px;font-size:13px;color:#141414}.pop h4{margin:0 0 4px;font-size:15px}
+.pop .r{display:grid;grid-template-columns:8.5em 1fr 3em;gap:6px;align-items:center;margin:2px 0}
+.pop .r i{display:block;height:8px;background:#eee}.pop .r b{display:block;height:100%}
+.pop .r em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.pop h5{margin:10px 0 2px;font-size:13px}
+.pie{background:none;border:0}
+.map.wide{grid-template-columns:minmax(0,1fr)}
+
+.map.wide>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 clamp(20px,3vw,48px);align-items:start}
+.map.wide>div>.fig-n,.map.wide>div>h3,.map.wide>div>.mq{grid-column:1/-1}
+@media(max-width:820px){.map.wide>div{grid-template-columns:minmax(0,1fr)}}
+mark.hl{background:#ffe14d;color:#141414;padding:1px 3px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:600}
+mark.hb{background:#7fb8ff}
+mark.hg{background:#b81d15;color:#fff}
+.next{margin-top:clamp(28px,4vw,48px);padding-top:24px;border-top:1px solid var(--line)}
+.next p{max-width:none}
+.sub{font-stretch:112%;font-weight:800;letter-spacing:-.01em;line-height:1.15;font-size:clamp(19px,2vw,24px);color:#fff;font-style:normal;margin:0 0 22px;text-wrap:balance}
+main h2{display:block;background:rgba(255,255,255,.07);border-left:6px solid var(--red);padding:.18em .5em .22em .45em;margin-bottom:22px}
+main h2+.sub{margin-top:-8px}
+#sources a{color:#7fb8ff}
+#sources a:hover{color:#a9d0ff}
+footer p{max-width:none;margin:0}
+.fig-n{color:var(--red);font-weight:800;font-size:15px}
+.check{list-style:none;padding:0;margin:12px 0 0;font-size:14px;color:var(--mute);columns:2;column-gap:16px}
+.check li::before{content:"\2610  ";color:var(--ink)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.row i{display:block;height:12px;background:rgba(255,255,255,.12)}
+.row b{display:block;height:100%;background:#ff5a4e}
+.row em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cap{font-size:14px;opacity:.75;max-width:none}
+.heat,.grp{font-size:14px;min-width:560px}
+.dark th,.dark td{border-bottom-color:#3a3937}.dark th{border-bottom-color:#efedea}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;color:#fff;border:2px solid #141414}
+.heat td.l,.grp td.l{text-align:left;color:inherit;background:none!important;white-space:nowrap}
+.heat th,.grp th{text-align:center;font-size:13px;font-weight:600}
+.grp td{text-align:right;font-variant-numeric:tabular-nums;color:#fff;border:2px solid #141414;padding:10px 12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:32px;margin-top:36px}
+.two figure{margin:0}
+.sc{min-height:300px}.sc text{font:13px Archivo,sans-serif;fill:#bdb9b3}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:28px}
+.find div{border-top:6px solid var(--red);padding-top:14px}
+.dark{background:#000;color:#efedea}
+:root[data-theme=dark] .dark{background:#000}
+.dark h2{color:#fff}.dark .todo{background:#3a3016;color:#f3cf7a}
+.src{font-size:15px;padding-left:1.2em}
+.src li{margin-bottom:10px}
+footer{border-top:6px solid var(--ink);font-size:15px;color:var(--mute)}
+@media(max-width:820px){.split,.map{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:16px}table{font-size:13px}th,td{padding:8px 6px 8px 0}.check{columns:1}.q .n{font-size:28px}}
+</style>
+<link rel="stylesheet" href="lib/leaflet.css">
+</head>
+<body>
+
+<header class="band top" id="top"><div class="wrap">
+  <h1>Listening to New York City</h1>
+  <p class="subq">What kinds of buildings make what kinds of sounds?</p>
+  <p class="lede">A GIS storymap linking the sounds heard by SONYC sensors to the buildings within 650 feet of each one, analyzed in ArcGIS Pro.</p>
+  <div class="byline"><span><b>Eliott Mendoza</b></span><span>Tufts GIS (CEE-187) Final Project</span><span>December 9, 2026</span></div>
+</div></header>
+
+<div class="hero" role="img" aria-label="A New York skyline drawn from sound level bars, with sensors on a few rooftops"><svg id="sky"></svg></div>
+
+<div class="shell">
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#top">Title</a><a href="#why">Why noise</a><a href="#questions">Questions</a><a href="#data">Data</a><a href="#methods">Methods</a><a href="#maps">Maps</a><a href="#explore">Interactive map</a><a href="#findings">Findings</a><a href="#conclusion">Conclusion</a><a href="#sources">Sources</a>
+</div></nav>
+
+<main>
+<section class="band" id="why"><div class="wrap">
+  <h2>Noise is New York's most common complaint</h2>
+  <div class="split">
+  <div>
+    <p>New Yorkers have logged millions of noise complaints with 311, more than any other complaint type. About nine in ten residents are exposed to noise above EPA guideline levels, which is linked to lost sleep, hearing loss, high blood pressure and heart disease, and to lower reading and test scores in children.</p>
+    <p>But complaints only show where people <em>report</em> noise. Research on 311 data finds affluent Manhattan neighborhoods are more than twice as likely to report noise as under-served areas. Sensors listen everywhere they are placed, whether anyone calls or not.</p>
+  </div>
+  <div class="stats">
+    <div><div class="big">3M+</div><span>noise complaints logged by NYC 311 (Mydlarz et al., 2019)</span></div>
+    <div><div class="big">~90%</div><span>of residents exposed above EPA guideline levels</span></div>
+    <div><div class="big">2&times;</div><span>more likely to report noise in affluent Manhattan areas</span></div>
+  </div>
+</div>
+</div></section>
+
+<section class="band alt" id="questions"><div class="wrap">
+  <h2>Spatial questions</h2>
+  <div class="split">
+  <div>
+    <p>The big question: <b>what kinds of buildings make what kinds of sounds?</b> Each SONYC sensor hears a mix of sounds: engines, dogs, voices, music, construction. Around each sensor is a mix of buildings: residential, commercial, industrial, transportation and more. If building type shapes the soundscape, the two mixes should line up.</p>
+  </div>
+  <ol class="q">
+    <li><span class="n">1</span><div><h3>What surrounds each sensor?</h3><p>Which building types fall within 650 feet of each sensor, and what share of the buildings does each type make up?</p></div></li>
+    <li><span class="n">2</span><div><h3>What does each sensor hear?</h3><p>Which sound categories are detected most often at each sensor?</p></div></li>
+    <li><span class="n">3</span><div><h3>Do the two line up?</h3><p>Do sensors surrounded mostly by one building type hear more of certain sounds, for example engines near transportation, voices and music near commercial, dogs near residential?</p></div></li>
+  </ol>
+</div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+  <h2>The data: SONYC Urban Sound Tagging</h2>
+  <div class="split">
+    <div>
+      <p>SONYC (Sounds of New York City) is a research project led by NYU's Music and Audio Research Lab and Center for Urban Science and Progress with the NYC Department of Environmental Protection, which enforces the city's noise code. Low-cost acoustic sensors were mounted on buildings starting in 2016, recording sound levels and short audio clips.</p>
+      <p>The SONYC-UST dataset releases 10-second clips from those sensors, each tagged by volunteers with the sounds they heard. To protect privacy, locations are rounded to the city block and times to the hour.</p>
+      <p>Eight coarse sound classes:</p>
+      <div class="chips"><span style="--c:#e8352b"><i></i>Engine</span><span style="--c:#3a7bd5"><i></i>Human voice</span><span style="--c:#3fae49"><i></i>Alert signal</span><span style="--c:#b06ad6"><i></i>Music</span><span style="--c:#f39c12"><i></i>Dog</span><span style="--c:#e0c341"><i></i>Powered saw</span><span style="--c:#20b2aa"><i></i>Machinery impact</span><span style="--c:#8a8a8a"><i></i>Non-machinery impact</span></div>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>SONYC-UST v2</th></tr></thead>
+      <tbody>
+        <tr><td>Recordings</td><td>18,510 clips of 10 seconds each, with about 62,000 annotator tags</td></tr>
+        <tr><td>Sensors</td><td>56 sensors in this project's cleaned table, almost all in Manhattan, a few in Brooklyn and Queens</td></tr>
+        <tr><td>Sound tags</td><td>23 fine classes grouped into 8 coarse classes</td></tr>
+        <tr><td>Location</td><td>Borough, block, and block latitude and longitude</td></tr>
+        <tr><td>Time</td><td>Year, week, day of week, hour</td></tr>
+        <tr><td>License</td><td>CC BY 4.0</td></tr>
+        <tr><td>Other layers used</td><td>NYC tax lots with land use (NYC Department of City Planning, via Tufts GIS); BTS National Transportation Noise Map 2022 (road, rail and aviation, 24-hour LAeq), clipped to NYC; NYC boroughs and community districts</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="methods"><div class="wrap">
+  <h2>Methods</h2>
+    <p class="sub">In ArcGIS Pro</p>
+  <div class="split">
+  <div>
+    <p>The workflow puts the tagged clips on the map, draws a 650-foot zone around each sensor, counts the building types inside it, and compares that building mix with the sound mix the sensor recorded.</p>
+    <p><b>Coordinate system:</b> NAD 1983 StatePlane New York Long Island FIPS 3104 (US feet)</p><p>Steps 1 to 4 are built as a ModelBuilder model so they can be rerun with updated data.</p>
+  </div>
+  <ol class="steps">
+    <li><b>Map the clips</b><span class="tool">XY Table To Point on the cleaned SONYC table (SONYC_clean_XY)</span></li>
+    <li><b>Draw the 650 ft zones</b><span class="tool">Pairwise Buffer, 650 ft around each sensor, dissolved into one union so no lot is counted twice</span></li>
+    <li><b>Count lots near sensors</b><span class="tool">Spatial Join (Intersect) of tax lots to the union buffer: Lot_Count</span></li>
+    <li><b>Tag each lot with its sensor</b><span class="tool">Spatial Join (Closest, 650 ft search radius): each lot gets its nearest sensor</span></li>
+    <li><b>Building mix per sensor</b><span class="tool">Summary Statistics on lots, grouped by sensor and land use, then Pivot Table</span></li>
+    <li><b>Transportation noise per sensor</b><span class="tool">Zonal Statistics as Table: mean dB of the BTS raster inside each sensor's buffer</span></li>
+    <li><b>Join and compare</b><span class="tool">Join Field by sensor; convert lot counts to shares; keep the 37 sensors with 30 or more clips</span></li>
+    <li><b>Test the relationships</b><span class="tool">Spearman correlations of each land-use share and of transport noise against each sound share, plus averages by dominant land use</span></li>
+  </ol>
+</div>
+</div></section>
+
+<section class="band" id="maps"><div class="wrap">
+  <h2>Maps</h2>
+  <p>Each map is an ArcGIS Pro layout export with its legend, north arrow and scale bar. The map's title, guiding question, cartographer, projection and sources sit beside it.</p>
+  <div id="maplist"></div>
+  <div class="explore" id="explore">
+    <h2>Interactive map</h2>
+    <p class="mq">Switch between the sensors and the properties around them. In the sensor view, pick a sound: each dot is a sensor, sized and shaded by how often it hears that sound. Click a dot, or a sensor in the ranking, for its full profile. In the property view, pick a property type, and click any property to see the sounds heard around it.</p>
+    <div class="seg" role="group" aria-label="Choose a view" id="vbtn"><button type="button" data-v="s" aria-pressed="true">Sensors</button><button type="button" data-v="l" aria-pressed="false">Properties</button></div>
+    <div class="ctl" role="group" aria-label="Choose a property type" id="pbtn" hidden></div>
+    <div class="ctl" role="group" aria-label="Choose a sound" id="sbtn"></div>
+    <div class="ctl2" id="sctl">
+      <label><input type="checkbox" id="fclips"> Only sensors with 30+ clips</label>
+    </div>
+    <div class="xgrid">
+      <div id="lmap" role="region" aria-label="Interactive map of SONYC sensors"></div>
+      <aside class="side" id="side" aria-live="polite"></aside>
+    </div>
+    <div class="lg lu" id="lglu" hidden></div>
+    <p class="cap" style="opacity:1;color:var(--mute)">Share = percent of a sensor's 10-second clips in which most annotators tagged the sound. All sensors show by default. Tick “Only sensors with 30+ clips” to hide the 13 sensors with too few clips for stable percentages. In the property view, a property's sounds are those heard by the sensors within 650 ft of it, pooled by clip count; they describe the street around it, not the building alone. Six sensors share a block with another, so they are nudged slightly apart. Data: SONYC-UST v2, NYC PLUTO tax lots, BTS National Transportation Noise Map.</p>
+  </div>
+</div></section>
+
+<section class="band dark" id="findings"><div class="wrap">
+  <h2>Findings</h2>
+  <p class="sub">Buildings and traffic shape what sensors hear, but not every sound</p>
+  <p>Results use the 37 sensors with at least 30 tagged clips, since a sensor with a handful of clips gives unstable percentages. For each sensor, land use is the share of tax lots within 650 ft in each group; each sound is the share of clips where most annotators heard it. Correlations are Spearman's rho: a number from &minus;1 to +1 that measures whether two things rise and fall together by rank. +1 means that whenever one goes up, the other always does too; &minus;1 means one always goes down as the other goes up; 0 means no pattern. It ranks the values instead of using them directly, so a single extreme sensor can't drive the result. The p-value is the chance of seeing a pattern this strong if there were really none; below 0.05 is the usual cut-off.</p>
+  <div class="find">
+    <div><h3>Fewer engines and sirens near institutions</h3><p>Sensors surrounded by more public facilities and open space (schools, universities, parks) hear engines less often (rho = &minus;0.49, p = 0.002) and alert signals less often (rho = &minus;0.48, p = 0.003). They hear powered saws more often (rho = +0.39, p = 0.02).</p></div>
+    <div><h3>Commercial zones: traffic, few saws</h3><p>Zones dominated by commercial and mixed-use lots hear the most engines (33% of clips) and alert signals (21%), and powered saws fall as the commercial share rises (rho = &minus;0.50, p = 0.001).</p></div>
+    <div><h3>Dogs and music don't follow buildings</h3><p>The expected links did not show up. The residential share has no clear relation to dog barking (rho = +0.11, p = 0.50), and the commercial share has none to music (rho = &minus;0.16, p = 0.34). Music is driven by nightlife timing and place (Figure 2) more than by lot type.</p></div>
+  </div>
+
+  <h3 style="margin-top:40px">Every land use against every sound</h3>
+  <div class="scroll"><table class="heat" id="heat"></table></div>
+  <p class="cap">Spearman's rho, n = 37 sensors. Red: the sound is heard more where that land use is more common; blue: less. Bold: p &lt; 0.05. With 40 tests, about 2 could pass p &lt; 0.05 by chance, so single cells should be read with care.</p>
+
+
+  <h3 style="margin-top:40px">Sound mix by the zone's dominant land use</h3>
+  <div class="scroll"><table class="grp" id="grp"></table></div>
+  <p class="cap">Average share of clips per sensor. Each row is shaded in its sound's color: the brighter the cell, the higher the share compared with the other land-use groups, and the highest is bold. One sensor dominated by industrial and transportation lots is left out.</p>
+
+  <div class="find" style="margin-top:36px">
+    <div><h3>Overall sound mix</h3><div id="mix"></div><p class="cap">Share of the 18,510 clips in which most annotators tagged each sound, all 56 sensors.</p></div>
+    <div><h3>Louder transport zones hear more traffic</h3><p>The modeled BTS noise level and the sensors agree. Across the 43 sensors with 30 or more clips, zones with higher mean transport noise hear engines more often (rho = +0.42, p = 0.005) and alert signals more often (rho = +0.41, p = 0.006). They hear music, dogs, voices and saws less often.</p><p>The noise map also lines up with the buildings. Mean dB is higher where commercial (rho = +0.43) and industrial or transport lots (rho = +0.46) are common, and lower near public facilities and open space (rho = &minus;0.37). Zone means range only from about 51 to 61 dB, because quiet block interiors pull the average down.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="conclusion"><div class="wrap">
+  <h2>Conclusion</h2>
+  <div class="split">
+  <div>
+    <p>Building type explains part of what a sensor hears, mostly through traffic. Sensors near commercial and mixed-use lots hear the most engines and sirens; sensors near schools, universities and parks hear far fewer, but more construction saws. The BTS transportation noise model points the same way: zones it rates louder are the ones where sensors hear more engines and sirens. Sounds tied to people and pets, like music and dogs, did not follow the building mix, which suggests time of day and street life matter more for them.</p>
+    <p><mark class="hl hb">For a city agency</mark>, <mark class="hl">this points noise enforcement and soundproofing toward commercial corridors</mark>, where traffic and sirens dominate, <mark class="hl">and points construction-noise checks toward institutional areas</mark>. These are correlations across 37 sensors, not proof that buildings cause the sounds.</p>
+  </div>
+  <div>
+    <h3>Limitations</h3>
+    <p>Sensors sit where the project could mount them, not on a random sample of the city, and there are only a few dozen, so any pattern rests on a small sample. The BTS noise map is modeled, not measured, and BTS warns it should not be used to judge noise at one exact spot, so it is used here as context for each zone. A building type describes what a building is, not what happens on the street outside it, and 650 feet is one choice of radius; a different one could change the mix. Lots are counted, not weighted by size, so one large campus counts the same as one small shop. The 37 sensors are almost all in Manhattan, and many were tested, so a few significant results could be chance. Locations are rounded to the block and times to the hour. The clips cover parts of three boroughs, and tags come from volunteer listeners, so some labels are uncertain.</p>
+  </div>
+  </div>
+  <div class="next">
+    <h3>Next steps</h3>
+    <p><mark class="hl hg">The biggest step is more sensors.</mark> This network covers parts of three boroughs, mostly lower Manhattan; sensors spread across all five boroughs and many more neighborhood types would give a far more thorough picture of New York as a whole. The patterns found here, especially the traffic and institutional links, give a starting point for designing that wider study.</p>
+    <p>Other refinements: test other buffer radii, weight lots by building floor area instead of counting them, and split the sounds by time of day, since music and voices peak at night.</p>
+  </div>
+</div></section>
+
+<section class="band alt" id="sources"><div class="wrap">
+  <h2>Sources</h2>
+  <ol class="src">
+    <li>Cartwright, M., Cramer, J., Mendez, A. E. M., et al. (2020). SONYC-UST-V2: An urban sound tagging dataset with spatiotemporal context. DCASE Workshop. Dataset: <a href="https://zenodo.org/record/3966543">doi.org/10.5281/zenodo.3966543</a></li>
+    <li>Mydlarz, C., Sharma, M., Lockerman, Y., Steers, B., Silva, C., &amp; Bello, J. P. (2019). The life of a New York City noise sensor network. <i>Sensors</i>, 19(6), 1415. <a href="https://arxiv.org/abs/1903.03195">arxiv.org/abs/1903.03195</a></li>
+    <li>Bello, J. P., Silva, C., Nov, O., et al. (2019). SONYC: A system for monitoring, analyzing, and mitigating urban noise pollution. <i>Communications of the ACM</i>, 62(2). <a href="https://cacm.acm.org/magazines/2019/2/234354-sonyc/fulltext">cacm.acm.org</a></li>
+    <li>NYU Music and Audio Research Lab. Sounds of New York City (SONYC). <a href="https://steinhardt.nyu.edu/marl/research/projects/sounds-new-york-city-sonyc">steinhardt.nyu.edu</a></li>
+    <li>U.S. Bureau of Transportation Statistics. National Transportation Noise Map, 2022 (road, rail and aviation noise). <a href="https://www.bts.gov/geospatial/national-transportation-noise-map">bts.gov</a></li>
+    <li>NYC Department of City Planning. NYC tax lots with land use, accessed through Tufts GIS.</li>
+    <li>Esri basemaps (Light Gray Canvas, Dark Gray Canvas).</li>
+    <li>Anthropic. (2026). <i>Claude</i> (Opus 5.5) [Large language model]. Used to help compute the correlations, build this website and draft text; all static maps and spatial analysis were made by the author in ArcGIS Pro. <a href="https://claude.ai">claude.ai</a></li>
+  </ol>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <p>Eliott Mendoza &middot; Tufts GIS (CEE-187) Final Project &middot; December 9, 2026 &middot; Maps made in ArcGIS Pro.</p>
+</div></footer>
+</div>
+
+<script>
+{
+const maps=[
+  {f:'maps/map0.jpg',w:1,t:'Where the SONYC Sensors Are',q:'What data are we working with in NYC?',done:1,c:'The 56 SONYC acoustic sensors in this project. Most sit in a tight cluster around Greenwich Village and NYU, with a line of sensors across Midtown and the Upper East Side. A few are in Lower Manhattan and Brooklyn, and one is in Queens. Each sensor records 10-second clips that volunteers tag with the sounds they hear.',cr:['Cartographer: Eliott Mendoza','Date: 12/9/2026','Class: CEE-187','Projection: NAD 1983 StatePlane New York Long Island FIPS 3104 (US Feet)','Sources: SONYC (zenodo.org), Esri basemap']},
+  {f:'maps/map3.jpg',t:'Music on the streets at night',c:'Music tags around Greenwich Village. Music detections climb after 1 AM, when nightlife spills onto the street.',done:1},
+  {f:'maps/map2.jpg',t:'What is within 650 feet of each sensor?',c:'Tax lots inside each sensor\'s 650 ft zone, colored by land use. Manhattan zones are dense with commercial and office lots and multi-family housing; the Brooklyn zones include transportation, utility and industrial lots.',done:1},
+  {f:'maps/map4.jpg',t:'Buildings and Sounds in Greenwich Village',q:'Which sounds go with which kinds of buildings?',done:1,c:'Each pie is a sensor\'s mix of engines, voices, sirens, music and dogs, drawn over the tax lots within 650 ft, colored by property type. Sensors around Washington Square sit among institutional, open space and mixed-use lots. Sensors in the busier blocks to the east hear more of everything: engines in 32% of clips (vs. 25% around the square), voices in 33% (vs. 27%) and sirens in 19% (vs. 16%). The interactive map below covers every sensor.',cr:['Cartographer: Eliott Mendoza','Date: 12/9/2026','Class: CEE-187','Projection: NAD 1983 StatePlane New York Long Island FIPS 3104 (US Feet)','Sources: SONYC (zenodo.org), NYC PLUTO via TuftsGIS, Esri basemap']},
+  {f:'maps/map1.jpg',t:'How loud is transportation?',c:'Road, rail and aviation noise from the BTS National Transportation Noise Map, clipped to NYC. Major roads and bridges reach 75 to 85 dB and above, while the interior of most blocks sits at 45 to 55 dB.',done:1},
+  {f:'maps/map5.jpg',t:'NYC Road, Rail & Aviation Noise Around SONYC Sensors',q:'How loud is transportation around each sensor?',c:'Each dot is a SONYC sensor, colored by the mean transportation noise level within 650 ft (Zonal Statistics on the BTS raster). The loudest zones (55 to 61 dB) sit in Midtown East and the Upper East Side, at the one Queens sensor and at one sensor in central Brooklyn. The quietest (50 to 52 dB) are scattered through Greenwich Village and along the Brooklyn waterfront. These are the zones where sensors hear engines and sirens most often.',cr:['Cartographer: Eliott Mendoza','Date: 12/9/2026','Class: CEE-187','Projection: NAD 1983 StatePlane New York Long Island FIPS 3104 (US Feet)','Sources: BTS National Transportation Noise Map (bts.gov), SONYC (zenodo.org), NYC PLUTO via TuftsGIS, Esri basemap'],done:1}
+];
+const icon='<svg viewBox="0 0 72 72" aria-hidden="true"><rect x="6" y="10" width="60" height="48" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 52l16-18 12 12 8-8 16 14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="50" cy="24" r="5" fill="currentColor"/></svg>';
+const chk=['Title','Legend','North arrow','Scale bar','Data source','Coordinate system'];
+document.getElementById('maplist').innerHTML=maps.map((m,i)=>`<article class="map${m.w?' wide':''}"><figure class="frame" style="margin:0"><img src="${m.f}" alt="Map ${i+1}: ${m.t}"><div class="ph">${icon}<br>Map ${i+1} goes here<br>Export from ArcGIS Pro as PNG</div></figure><div><div class="fig-n">Figure ${i+1}</div><h3 class="${m.q?'mt':''}">${m.t}</h3>${m.q?`<p class="mq">${m.q}</p>`:''}<p>${m.c}</p>${m.cr?`<dl class="cred">${m.cr.map(x=>{const [k,...v]=x.split(': ');return `<dt>${k}</dt><dd>${v.join(': ')}</dd>`}).join('')}</dl>`:''}${m.done?'':`<p><span class="todo">Still to make. Caption: the one pattern the reader should notice.</span></p><ul class="check">${chk.map(x=>`<li>${x}</li>`).join('')}</ul>`}</div></article>`).join('');
+for(const img of document.querySelectorAll('.frame img')){
+  const bad=()=>img.parentElement.classList.add('empty');
+  img.addEventListener('error',bad);
+  if(img.complete&&img.naturalWidth===0)bad();
+}
+const SND=['Engine','Human voice','Alert signal','Machinery impact','Music','Powered saw','Dog','Non-machinery impact'];
+const LU=['Residential','Commercial & mixed','Industrial & transport','Public & open space','Parking & vacant'];
+const HEAT=[[[0.3, 0.07], [0.13, 0.43], [0.25, 0.14], [-0.49, 0.0], [0.09, 0.58]], [[0.1, 0.57], [-0.32, 0.05], [-0.1, 0.57], [0.3, 0.07], [-0.23, 0.17]], [[0.21, 0.21], [0.25, 0.13], [0.24, 0.15], [-0.48, 0.0], [0.24, 0.15]], [[-0.02, 0.92], [-0.28, 0.1], [-0.36, 0.03], [0.28, 0.09], [-0.2, 0.23]], [[0.05, 0.76], [-0.16, 0.34], [-0.28, 0.1], [0.29, 0.08], [0.06, 0.74]], [[-0.1, 0.55], [-0.5, 0.0], [-0.44, 0.01], [0.39, 0.02], [-0.27, 0.1]], [[0.11, 0.5], [-0.04, 0.83], [-0.15, 0.36], [0.01, 0.95], [0.13, 0.46]], [[-0.36, 0.03], [0.02, 0.89], [0.08, 0.65], [-0.08, 0.62], [-0.07, 0.7]]];
+const col=v=>{const a=Math.min(1,Math.abs(v)/0.5);return v>=0?`rgba(255,90,78,${a*.9})`:`rgba(90,150,255,${a*.9})`};
+document.getElementById('heat').innerHTML='<thead><tr><th></th>'+LU.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+HEAT.map((r,i)=>`<tr><td class="l">${SND[i]}</td>`+r.map(([v,p])=>`<td style="background:${col(v)}">${p<0.05?'<b>':''}${v>0?'+':''}${v.toFixed(2)}${p<0.05?'</b>':''}</td>`).join('')+'</tr>').join('')+'</tbody>';
+const GRP={"Commercial/mixed": [0.329, 0.237, 0.206, 0.035, 0.048, 0.024, 0.044, 0.02], "Public/open": [0.187, 0.26, 0.143, 0.059, 0.043, 0.109, 0.003, 0.024], "Residential": [0.315, 0.26, 0.164, 0.045, 0.033, 0.037, 0.006, 0.021]},GN={"Commercial/mixed": 18, "Residential": 12, "Public/open": 6};
+const gk=Object.keys(GRP);const GC=['#e8352b','#3a7bd5','#3fae49','#20b2aa','#b06ad6','#e0c341','#f39c12','#8a8a8a'];
+document.getElementById('grp').innerHTML='<thead><tr><th style="text-align:left">Sound</th>'+gk.map(k=>`<th>${k} (n = ${GN[k]})</th>`).join('')+'</tr></thead><tbody>'+SND.map((n,i)=>{const vals=gk.map(k=>GRP[k][i]);const mx=Math.max(...vals);return `<tr><td class="l">${n}</td>`+vals.map(v=>`<td style="background:color-mix(in srgb,${GC[i]} ${Math.round(15+75*v/(mx||1))}%,#141414)">${v===mx?'<b>':''}${(v*100).toFixed(1)}%${v===mx?'</b>':''}</td>`).join('')+'</tr>'}).join('')+'</tbody>';
+
+const mix=[['Engine',27.3],['Human voice',27.0],['Alert signal',15.9],['Machinery impact',5.5],['Music',4.6],['Powered saw',4.3],['Dog',4.2],['Non-machinery impact',2.1]];
+document.getElementById('mix').innerHTML=mix.map(([k,v])=>`<div class="row"><span>${k}</span><i><b style="width:${v/27.3*100}%"></b></i><em>${v}%</em></div>`).join('');
+const s=document.getElementById('sky');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,L=W<520?34:52,base=H;
+  let seed=20161,r=()=>(seed=seed*16807%2147483647)/2147483647;
+  const bw=W<520?7:9,gap=3,n=Math.floor((W-L)/(bw+gap));
+  let out='';
+  [40,60,80,100].forEach(db=>{const y=base-(db-30)/80*H*.95;out+=`<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 5"/><text x="${L-8}" y="${y+4}" text-anchor="end">${db}${W<520?'':' dB'}</text>`});
+  const pings=[];
+  for(let i=0;i<n;i++){
+    const x=L+i*(bw+gap);
+    const t=i/n;
+    const city=.35+.5*Math.exp(-(((t-.62)/.13)**2))+.25*Math.exp(-(((t-.28)/.08)**2));
+    const h=Math.max(.06,Math.min(.95,city*(.55+.55*r())))*H;
+    const loud=h>H*.72;
+    out+=`<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" fill="${loud?'var(--red)':'var(--bar)'}" opacity="${loud?1:.88}"/>`;
+    if(r()<.035&&h>H*.3)pings.push([x+bw/2,base-h-8]);
+  }
+  pings.slice(0,6).forEach(([x,y],k)=>{out+=`<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="var(--red)" stroke-width="2" class="ping" style="animation-delay:${k*.4}s"/><circle cx="${x}" cy="${y}" r="3.5" fill="var(--red)"/>`});
+  s.innerHTML=out;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+<script src="lib/leaflet.js"></script>
+<script>
+{
+const SN=[['All sounds','#efedea',-1],['Engines','#e8352b',0],['Voices','#3a7bd5',1],['Sirens/alarms','#3fae49',2],['Music','#b06ad6',3],['Dogs','#f39c12',4],['Powered saws','#e0c341',5],['Machinery impact','#20b2aa',6]];
+const ALL=['Engines','Voices','Sirens/alarms','Music','Dogs','Powered saws','Machinery impact'];
+const SC=['#e8352b','#3a7bd5','#3fae49','#b06ad6','#f39c12','#e0c341','#20b2aa'];
+const LU=[['Residential','#7fb3ff',[0,1,2]],['Residential/Commercial','#a020f0',[3]],['Commercial/Office','#ff2a1a',[4]],['Industrial','#a50f15',[5]],['Transportation/Utility','#ffe600',[6]],['Public/Institutional','#cfcf6a',[7]],['Open Space','#2e9e1f',[8]],['Parking','#c8c8c8',[9]],['Vacant','#ffc0e0',[10]]];
+const BOR={1:'Manhattan',3:'Brooklyn',4:'Queens'};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=v=>(v*100).toFixed(1)+'%';
+const el=document.getElementById('lmap'),side=document.getElementById('side'),btns=document.getElementById('sbtn');
+let cur=-1,data=[],lotsLayer=null,mode='s',luCount=null,pcur=-1,ltype=-1,luAvg=null,allAvg=null,lotFeats=[],hiLot=null;
+btns.innerHTML=SN.map(([n,c,k])=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}"><i style="background:${c}"></i>${n}</button>`).join('');
+if(!window.L){el.textContent='The interactive map could not load. Reload the page.';}
+else{
+const map=L.map(el,{zoomSnap:.5,minZoom:10.5,maxZoom:18,scrollWheelZoom:false}).setView([40.715,-73.975],12);
+map.attributionControl.setPrefix('');
+map.on('focus',()=>map.scrollWheelZoom.enable());map.on('blur',()=>map.scrollWheelZoom.disable());
+map.createPane('base');map.getPane('base').style.zIndex=250;map.createPane('lots');map.getPane('lots').style.zIndex=350;
+const popup=d=>{let h=`<div class="pop"><h4>Sensor ${esc(d.id)}</h4><div>${esc(BOR[d.b]||'')} &middot; ${esc(d.c)} clips${d.db!=null?` &middot; transport noise ${esc(d.db)} dB`:''}</div><h5>Share of clips with each sound</h5>`;
+  const mx=Math.max(...d.s,.01);
+  h+=d.s.map((v,i)=>`<div class="r"><span>${ALL[i]}</span><i><b style="width:${v/mx*100}%;background:${SC[i]}"></b></i><em>${pct(v)}</em></div>`).join('');
+  if(d.lu){const tot=d.lu.reduce((a,b)=>a+b,0)||1;const g=LU.map(([n,c,ix])=>[n,c,ix.reduce((a,k)=>a+d.lu[k],0)]).filter(x=>x[2]>0).sort((a,b)=>b[2]-a[2]);const m2=Math.max(...g.map(x=>x[2]),1);
+    h+=`<h5>Lots within 650 ft (${tot})</h5>`+g.map(([n,c,v])=>`<div class="r"><span>${n}</span><i><b style="width:${v/m2*100}%;background:${c}"></b></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');}
+  else h+='<h5>No lot data for this sensor</h5>';
+  if(d.c<30)h+='<p style="margin:8px 0 0;color:#8a5a00">Few clips: shares are unstable.</p>';
+  return h+'</div>'};
+const zf=()=>Math.min(1.5,Math.max(.75,Math.pow(1.2,map.getZoom()-12)));
+const shown=()=>data.filter(d=>!document.getElementById('fclips').checked||d.c>=30);
+const render=()=>{
+  if(mode==='l'){data.forEach(d=>map.hasLayer(d.m)&&map.removeLayer(d.m));
+    if(lotsLayer&&!map.hasLayer(lotsLayer))lotsLayer.addTo(map);
+    if(!luCount){side.innerHTML='<p class="kd">Loading properties…</p>';return}
+    const tot=luCount.reduce((a,b)=>a+b,0)||1;
+    const st=pcur>=0?pcur:ltype;
+    if(st<0){const mx=Math.max(...luCount,1);
+      side.innerHTML=`<div class="big2">${tot.toLocaleString()}</div><div>properties within 650 ft of a sensor</div><h4>Properties by type</h4><ol class="wide">`+LU.map(([n,c],i)=>[n,c,luCount[i],i]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]).map(([n,c,v,i])=>`<li><button type="button" data-p="${i}"><span>${n}</span><i><b style="width:${v/mx*100}%;background:${c}"></b></i><em>${Math.round(v/tot*100)}%</em></button></li>`).join('')+`</ol><p class="kd">Pick a property type above to see the sounds heard around it. Click any property on the map for its own sounds.</p>`;}
+    else{const [n,c]=LU[st],a=luAvg[st],m=Math.max(...a,...allAvg,.01);
+      side.innerHTML=`<div class="big2" style="color:${c}">${luCount[st].toLocaleString()}</div><div>${esc(n.toLowerCase())} properties within 650 ft of a sensor</div><h4>Average sounds near ${esc(n.toLowerCase())} properties</h4><ol class="snd">`+a.map((v,i)=>`<li><button type="button" tabindex="-1" style="cursor:default"><span>${ALL[i]}</span><i style="position:relative"><b style="width:${v/m*100}%;background:${SC[i]}"></b><s style="left:${allAvg[i]/m*100}%"></s></i><em>${pct(v)}</em></button></li>`).join('')+`</ol><p class="kd"><span class="tk"></span>White tick = average across all properties. Share of clips with each sound at the sensors within 650 ft, pooled by clip count.</p>`;}
+    return}
+  if(lotsLayer&&map.hasLayer(lotsLayer))map.removeLayer(lotsLayer);
+  const vis=shown(),z=zf();
+  data.forEach(d=>{if(!vis.includes(d)){map.hasLayer(d.m)&&map.removeLayer(d.m);return}
+    if(!map.hasLayer(d.m))d.m.addTo(map);
+    if(cur<0){const dom=d.s.slice(0,5).indexOf(Math.max(...d.s.slice(0,5)));d.m.setStyle({fillColor:SC[dom],fillOpacity:.95,color:'#fff',weight:1.5});d.m.setRadius(6*z)}
+    else{const mx=Math.max(...vis.map(x=>x.s[cur]),.001),t=d.s[cur]/mx;d.m.setStyle({fillColor:SC[cur],fillOpacity:.25+.7*t,color:'#fff',weight:1.2});d.m.setRadius(Math.max(3,(4+16*Math.sqrt(t))*z))}});
+  // side panel
+  if(cur<0){const cnt=[0,0,0,0,0];vis.forEach(d=>{const s5=d.s.slice(0,5);cnt[s5.indexOf(Math.max(...s5))]++});
+    side.innerHTML=`<div class="big2">${vis.length}</div><div>sensors shown</div><h4>Most common sound at each sensor</h4><ol>`+cnt.map((n,i)=>[n,i]).sort((a,b)=>b[0]-a[0]).filter(x=>x[0]).map(([n,i])=>`<li><button type="button" data-k="${i}"><span>${ALL[i]}</span><i><b style="width:${n/vis.length*100}%;background:${SC[i]}"></b></i><em>${n}</em></button></li>`).join('')+`</ol><p class="kd">Dots are colored by the sound each sensor hears most. Pick a sound above to see where it is concentrated.</p>`;}
+  else{const vals=vis.map(d=>d.s[cur]),mean=vals.reduce((a,b)=>a+b,0)/(vals.length||1);const top=[...vis].sort((a,b)=>b.s[cur]-a.s[cur]).slice(0,8),mx=top.length?top[0].s[cur]:1;
+    side.innerHTML=`<div class="big2" style="color:${SC[cur]}">${pct(mean)}</div><div>average share of clips with ${esc(ALL[cur].toLowerCase())}, across ${vis.length} sensors</div><h4>Highest sensors</h4><ol>`+top.map(d=>`<li><button type="button" data-id="${d.id}"><span>Sensor ${d.id}</span><i><b style="width:${d.s[cur]/(mx||1)*100}%;background:${SC[cur]}"></b></i><em>${pct(d.s[cur])}</em></button></li>`).join('')+`</ol><p class="kd">Bigger, brighter dots hear ${esc(ALL[cur].toLowerCase())} more often. Click a sensor to fly to it.</p>`;}
+};
+const pbtn=document.getElementById('pbtn');
+pbtn.innerHTML=[['All types','#efedea',-1],...LU.map(([n,c],i)=>[n,c,i])].map(([n,c,k])=>`<button type="button" data-p="${k}" aria-pressed="${k===-1}"><i class="sq" style="background:${c}"></i>${n}</button>`).join('');
+const ppick=k=>{pcur=k;ltype=-1;map.closePopup();pbtn.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===k)));if(lotsLayer){hiLot=null;lotsLayer.clearLayers();lotsLayer.addData(lotFeats)}render()};
+pbtn.addEventListener('click',e=>{const b=e.target.closest('button');if(b)ppick(+b.dataset.p)});
+const pick=k=>{cur=k;btns.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)));render()};
+btns.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.k)});
+side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!=null)return pick(+b.dataset.k);
+  if(b.dataset.p!=null)return ppick(+b.dataset.p);
+  const d=data.find(x=>x.id===+b.dataset.id);if(d){map.flyTo(d.m.getLatLng(),16,{duration:.8});setTimeout(()=>d.m.openPopup(),850)}});
+document.getElementById('fclips').addEventListener('change',render);
+document.getElementById('vbtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.v===mode)return;mode=b.dataset.v;map.closePopup();
+  document.querySelectorAll('#vbtn button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  btns.hidden=mode==='l';document.getElementById('pbtn').hidden=mode!=='l';document.getElementById('sctl').hidden=mode==='l';render()});
+Promise.all([fetch('data/boroughs.json').then(r=>r.json()),fetch('data/sensors.json').then(r=>r.json())]).then(([bo,se])=>{
+  L.geoJSON(bo,{pane:'base',style:f=>({color:'#6b6f76',weight:1,fillColor:{Manhattan:'#3a2a2a',Brooklyn:'#24304a',Queens:'#26382a',Bronx:'#2a2c30'}[f.properties.n]||'#2a2c30',fillOpacity:1}),interactive:false}).addTo(map);
+  const seen={};
+  data=se.map(d=>{const k=d.la+','+d.lo;const n=seen[k]=(seen[k]||0)+1;let la=d.la,lo=d.lo;if(n>1){const a=n*2.1;la+=0.00045*Math.sin(a);lo+=0.0006*Math.cos(a)}
+    d.m=L.circleMarker([la,lo],{radius:6}).bindPopup(popup(d),{maxWidth:300}).bindTooltip('Sensor '+d.id,{direction:'top'});return d});
+  const hideTips=()=>data.forEach(d=>d.m.closeTooltip());
+  data.forEach(d=>d.m.on('mouseout click',()=>d.m.closeTooltip()));
+  map.on('zoomstart movestart popupopen mouseout click',hideTips);
+  render();map.on('zoomend',render);
+  const allB=L.latLngBounds(se.map(d=>[d.la,d.lo])).pad(0.03);map.fitBounds(allB);
+  const RC=L.Control.extend({options:{position:'topleft'},onAdd:()=>{const c=L.DomUtil.create('div','leaflet-bar');const b=L.DomUtil.create('a','rv',c);b.href='#';b.role='button';b.title='Reset view';b.setAttribute('aria-label','Reset view to show everything');b.textContent='Reset view';
+    L.DomEvent.disableClickPropagation(c);L.DomEvent.on(b,'click',e=>{L.DomEvent.preventDefault(e);map.closePopup();map.flyToBounds(allB,{duration:.6})});return c}});
+  map.zoomControl.remove();new RC().addTo(map);L.control.zoom().addTo(map);
+  fetch('data/lots.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(g=>{
+    const code=p=>parseInt(p.LandUse??p.LANDUSE??p.landuse,10);
+    const ent=p=>LU.find(x=>x[2].includes(code(p)-1));
+    const col=f=>{const e=ent(f.properties);return e?e[1]:'#555'};
+    const R=198.12,near=(la,lo)=>{const k=Math.cos(la*Math.PI/180);const ds=data.map(d=>[d,Math.hypot((d.la-la)*111320,(d.lo-lo)*111320*k)]);let n=ds.filter(x=>x[1]<=R).map(x=>x[0]);if(!n.length)n=[ds.sort((a,b)=>a[1]-b[1])[0][0]];return n};
+    const pool=ss=>{const c=ss.reduce((a,d)=>a+d.c,0)||1;return ALL.map((_,i)=>ss.reduce((a,d)=>a+d.s[i]*d.c,0)/c)};
+    luCount=LU.map(()=>0);const sums=LU.map(()=>ALL.map(()=>0)),tsum=ALL.map(()=>0);
+    lotFeats=g.features.map(f=>{const r=f.geometry.type==='Polygon'?f.geometry.coordinates[0]:f.geometry.coordinates[0][0];
+      const la=r.reduce((a,p)=>a+p[1],0)/r.length,lo=r.reduce((a,p)=>a+p[0],0)/r.length,ns=near(la,lo),sp=pool(ns),t=LU.findIndex(x=>x[2].includes(code(f.properties)-1));
+      f.properties._t=t;f.properties._n=ns;f.properties._s=sp;
+      if(t>=0){luCount[t]++;sp.forEach((v,i)=>{sums[t][i]+=v})}sp.forEach((v,i)=>{tsum[i]+=v});return f});
+    luAvg=sums.map((a,t)=>a.map(v=>v/(luCount[t]||1)));allAvg=tsum.map(v=>v/(lotFeats.length||1));
+    const lotPop=p=>{const t=p._t,m=Math.max(...p._s,.01);return `<div class="pop"><h4>${esc(p.a||'Property')}</h4><div><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${t>=0?LU[t][1]:'#555'};margin-right:5px"></span>${t>=0?esc(LU[t][0]):'Unknown type'}</div><h5>Sounds heard around this property</h5>`+p._s.map((v,i)=>`<div class="r"><span>${ALL[i]}</span><i><b style="width:${v/m*100}%;background:${SC[i]}"></b></i><em>${pct(v)}</em></div>`).join('')+`<p style="margin:8px 0 0;color:#555">From sensor${p._n.length>1?'s':''} ${p._n.map(d=>d.id).join(', ')} within 650 ft (${p._n.reduce((a,d)=>a+d.c,0)} clips). The sensors hear the street, not this building alone.</p>${p._n.reduce((a,d)=>a+d.c,0)<30?'<p style="margin:4px 0 0;color:#8a5a00">Few clips: shares are unstable.</p>':''}</div>`};
+    lotsLayer=L.geoJSON({type:'FeatureCollection',features:lotFeats},{pane:'lots',renderer:L.canvas({padding:.3,pane:'lots',tolerance:2}),
+      filter:f=>pcur<0||f.properties._t===pcur,
+      style:f=>{const c=col(f);return {color:c,weight:.6,fillColor:c,fillOpacity:.85}}});
+    lotsLayer.on('click',e=>{const l=e.layer,p=l.feature.properties;
+      L.popup({maxWidth:300}).setLatLng(e.latlng).setContent(lotPop(p)).openOn(map);
+      if(hiLot)lotsLayer.resetStyle(hiLot);hiLot=l;l.setStyle({color:'#fff',weight:2.5});l.bringToFront();
+      ltype=p._t;render()});
+    map.on('popupclose',()=>{if(hiLot&&lotsLayer){lotsLayer.resetStyle(hiLot);hiLot=null;ltype=-1;if(mode==='l')render()}});
+    const lg=document.getElementById('lglu');lg.hidden=true;lg.innerHTML='<span><b>Property types:</b></span>'+LU.map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('');
+    if(mode==='l')render();
+  }).catch(()=>{});
+}).catch(()=>{el.textContent='The map data could not load.'});
+}
+}
+</script>
+<script>
+{
+const links=[...document.querySelectorAll('nav a')],ids=links.map(a=>a.getAttribute('href').slice(1));
+const secs=ids.map(id=>document.getElementById(id)).filter(Boolean);
+let curId='';const set=id=>{if(id===curId)return;curId=id;links.forEach(a=>a.setAttribute('aria-current',String(a.getAttribute('href')==='#'+id)))};
+const hero=document.querySelector('.hero'),navEl=document.querySelector('nav');
+const spy=()=>{let cur=ids[0];const y=window.innerHeight*0.3;for(const s of secs){if(s.getBoundingClientRect().top<=y)cur=s.id}set(cur);
+  const a=links.find(l=>l.getAttribute('aria-current')==='true');const w=a&&a.parentElement;if(a&&window.innerWidth<900&&w.scrollWidth>w.clientWidth){const L=a.offsetLeft-w.clientWidth/2+a.offsetWidth/2;if(Math.abs(w.scrollLeft-L)>40)w.scrollLeft=L}};
+links.forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});set(t.id)}));
+let tk=0;window.addEventListener('scroll',()=>{if(!tk){tk=1;requestAnimationFrame(()=>{spy();tk=0})}},{passive:true});spy();
+}
+</script>
+</body>
+</html>
