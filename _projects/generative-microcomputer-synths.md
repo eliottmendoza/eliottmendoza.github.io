@@ -3,7 +3,7 @@ title: "generative microcomputer synths"
 subtitle: "audio programming"
 date: 2024-08-01
 date_label: "Aug - Dec '24"
-categories: [tools]
+categories: [tools, sound design]
 image: "generative-microcomputer-synths.jpg"
 featured: true
 ---

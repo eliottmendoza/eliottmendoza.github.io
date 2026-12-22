@@ -3,7 +3,7 @@ title: "Ambient Night"
 subtitle: "performance & mixing"
 date: 2023-10-01
 date_label: "Oct '23"
-categories: [engineering]
+categories: [engineering, sound design, art]
 image: "ambient-night.jpg"
 featured: false
 embeds:
