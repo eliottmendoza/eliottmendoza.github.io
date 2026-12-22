@@ -3,7 +3,7 @@ title: "audio plug-ins w/ Csound"
 subtitle: "audio & gui programming"
 date: 2024-06-01
 date_label: "Jun - Aug '24"
-categories: [tools]
+categories: [tools, sound design]
 image: "audio-plug-ins-with-csound.jpg"
 featured: false
 ---

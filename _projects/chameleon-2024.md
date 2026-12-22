@@ -3,7 +3,7 @@ title: "Chameleon (2024)"
 subtitle: "sound for film"
 date: 2024-08-01
 date_label: "Aug - Nov '24"
-categories: [sound design]
+categories: [sound design, engineering]
 image: "chameleon-2024.jpg"
 featured: false
 embeds:

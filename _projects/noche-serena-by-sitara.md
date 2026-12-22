@@ -3,7 +3,7 @@ title: "Noche Serena, by Sitara"
 subtitle: "2-sided single"
 date: 2025-11-01
 date_label: "Nov '25"
-categories: [engineering]
+categories: [engineering, art]
 image: "noche-serena-by-sitara.jpg"
 featured: false
 embeds:

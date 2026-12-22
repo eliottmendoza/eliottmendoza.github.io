@@ -3,7 +3,7 @@ title: "Ella Faye's NPR Tiny Desk Submission 2026"
 subtitle: "recording, mixing & mastering"
 date: 2026-02-01
 date_label: "Feb '26"
-categories: [engineering]
+categories: [engineering, art]
 image: "ella-faye-npr-tiny-desk-submission-2026.jpg"
 featured: true
 embeds:

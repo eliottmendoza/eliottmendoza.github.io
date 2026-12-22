@@ -3,7 +3,7 @@ title: "A People's Tale"
 subtitle: "audio installation"
 date: 2024-10-01
 date_label: "Oct - Dec '24"
-categories: [art, tools]
+categories: [art, tools, engineering]
 image: "a-peoples-tale.jpg"
 featured: false
 embeds:
